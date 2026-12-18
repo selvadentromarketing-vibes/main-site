@@ -137,8 +137,12 @@ tables that need more room than the measure bleed past it with
 ## Conventions that matter
 
 - **Header nav is fixed** (Proyecto · Suspiro · Masterplan▾ · Inversión ·
-  Testimonios · JJF Creando · Ver disponibilidad). Don't add items; put
-  discovery links in the footer.
+  Testimonios · JJF Creando · Propietarios · Ver disponibilidad). Don't add
+  items; put discovery links in the footer. "Propietarios" (owner-requested,
+  Dec 2026) is a keyline pill to the owners' portal login
+  (`ORG.ownersPortal`, `?lang=` per page language, `nofollow`): icon-only
+  below 1440px. The bar is measured to the pixel — the comment in
+  `Header.tsx` has the budget.
 - Every page's H1 must equal its registry `h1` — the build gate asserts it.
 - ES and EN are **adapted, not translated** (national vs foreign buyer angle).
 - Never invent facts, prices or dates. Product numbers come from `PRICING`

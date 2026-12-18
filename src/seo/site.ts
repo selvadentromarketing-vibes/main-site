@@ -20,6 +20,9 @@ export const ORG = {
   telephone: '+52 999 489 0828',
   whatsapp: 'https://wa.me/529994890828',
   instagram: 'https://www.instagram.com/selvadentro.tulum',
+  // Owners' login (separate Netlify site, noindex). Its ?lang=es|en param
+  // opens the login in the visitor's language.
+  ownersPortal: 'https://propietarios.selvadentrotulum.com/',
   logo: `${SITE_URL}/logo-cream.webp`,
   image: `${SITE_URL}/hero-cenote.webp`,
   showroom: {
