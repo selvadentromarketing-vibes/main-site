@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, KeyRound, Menu, X } from 'lucide-react';
+import { ORG } from '../seo/site';
 import type { Translation } from '../i18n/translations';
 import type { Lang } from '../i18n/translations';
 
@@ -27,6 +28,12 @@ interface NavLink {
   label?: string;
   href?: string;
   external?: boolean;
+  /** Extra rel tokens on top of noopener noreferrer (e.g. nofollow). */
+  rel?: string;
+  /** Accessible name when the visible label alone is ambiguous. */
+  ariaLabel?: string;
+  /** Rendered as a keyline pill with a key icon (the owners' login). */
+  pill?: boolean;
   children?: Array<{ label: string; href: string; external?: boolean }>;
 }
 
@@ -84,10 +91,29 @@ export default function Header({
       href: 'https://jjfcreando.com/',
       external: true,
     },
+    // Owners' login, requested by the owner next to JJF Creando. The portal
+    // is noindex, so the link carries nofollow; ?lang= opens it in the
+    // visitor's language.
+    {
+      id: 'propietarios',
+      key: 'owners',
+      href: `${ORG.ownersPortal}?lang=${lang}`,
+      external: true,
+      rel: 'nofollow',
+      ariaLabel:
+        lang === 'en'
+          ? 'Owners: sign in to the owners portal'
+          : 'Propietarios: iniciar sesión en el portal de propietarios',
+      pill: true,
+    },
   ];
 
   const linkText = (link: NavLink) =>
     link.label ?? (link.key ? t.nav[link.key] : link.id);
+  const linkRel = (link: NavLink) =>
+    link.external
+      ? ['noopener', 'noreferrer', link.rel].filter(Boolean).join(' ')
+      : undefined;
 
   const scheduleClose = () => {
     if (dropdownTimer.current) window.clearTimeout(dropdownTimer.current);
@@ -120,9 +146,14 @@ export default function Header({
           />
         </a>
 
-        {/* Desktop nav + lang + CTA — all right-aligned */}
-        <div className="hidden xl:flex items-center gap-5 2xl:gap-8 ml-auto">
-          <nav className="flex items-center gap-5 2xl:gap-8 text-brand-crema/85 text-[13px] 2xl:text-[15px] font-medium uppercase tracking-[0.14em]">
+        {/* Desktop nav + lang + CTA — all right-aligned. Measured budget:
+            at 1280px the bar had ~23px to spare, and the 15px type + 32px
+            gaps eat ~80px more than the 13px set. So gaps are 16px, the
+            owners pill is icon-only and the CTA slimmer below 1440px, and the
+            larger set waits until 1680px, where the labelled pill still fits.
+            Re-measure 1280/1440/1680 (ES and EN) before adding anything here. */}
+        <div className="hidden xl:flex items-center gap-4 min-[1680px]:gap-8 ml-auto">
+          <nav className="flex items-center gap-4 min-[1680px]:gap-8 text-brand-crema/85 text-[13px] min-[1680px]:text-[15px] font-medium uppercase tracking-[0.14em]">
             {NAV_LINKS.map((link) => {
               if (link.children) {
                 const isOpen = openDropdown === link.id;
@@ -184,10 +215,23 @@ export default function Header({
                   key={link.id}
                   href={link.href ?? `#${link.id}`}
                   target={link.external ? '_blank' : undefined}
-                  rel={link.external ? 'noopener noreferrer' : undefined}
-                  className="hover:text-brand-oro transition-colors uppercase tracking-[0.14em]"
+                  rel={linkRel(link)}
+                  aria-label={link.ariaLabel}
+                  title={link.pill ? link.ariaLabel : undefined}
+                  className={
+                    link.pill
+                      ? 'inline-flex items-center justify-center gap-1.5 h-8 w-8 -my-1.5 min-[1440px]:w-auto min-[1440px]:px-3.5 rounded-full border border-brand-crema/35 text-brand-crema hover:border-brand-oro hover:text-brand-oro transition-colors uppercase tracking-[0.14em] whitespace-nowrap'
+                      : 'hover:text-brand-oro transition-colors uppercase tracking-[0.14em]'
+                  }
                 >
-                  {linkText(link)}
+                  {link.pill ? (
+                    <>
+                      <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span className="hidden min-[1440px]:inline">{linkText(link)}</span>
+                    </>
+                  ) : (
+                    linkText(link)
+                  )}
                 </a>
               );
             })}
@@ -221,7 +265,10 @@ export default function Header({
 
           {/* Every page carries the lead form (PageLayout), so the CTA
               always scrolls locally instead of navigating home. */}
-          <a href="#contacto" className="btn-primary text-sm whitespace-nowrap">
+          <a
+            href="#contacto"
+            className="btn-primary text-sm whitespace-nowrap px-5 min-[1440px]:px-7"
+          >
             {t.nav.cta}
           </a>
         </div>
@@ -279,10 +326,14 @@ export default function Header({
                 <a
                   href={link.href ?? `#${link.id}`}
                   target={link.external ? '_blank' : undefined}
-                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  rel={linkRel(link)}
+                  aria-label={link.ariaLabel}
                   onClick={() => setOpen(false)}
-                  className="text-base font-semibold uppercase tracking-[0.14em] hover:text-brand-oro transition-colors"
+                  className="inline-flex items-center gap-2 text-base font-semibold uppercase tracking-[0.14em] hover:text-brand-oro transition-colors"
                 >
+                  {link.pill && (
+                    <KeyRound className="w-4 h-4 shrink-0 text-brand-oro" aria-hidden="true" />
+                  )}
                   {linkText(link)}
                 </a>
                 {link.children && (

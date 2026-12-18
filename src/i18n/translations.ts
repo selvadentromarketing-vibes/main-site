@@ -48,6 +48,7 @@ export interface Translation {
     masterplan: string;
     investment: string;
     testimonials: string;
+    owners: string;
     cta: string;
   };
 
@@ -191,6 +192,7 @@ export const translations: Record<Lang, Translation> = {
       masterplan: 'Masterplan',
       investment: 'Inversión',
       testimonials: 'Testimonios',
+      owners: 'Propietarios',
       cta: 'Ver disponibilidad',
     },
 
@@ -446,6 +448,7 @@ export const translations: Record<Lang, Translation> = {
       masterplan: 'Masterplan',
       investment: 'Investment',
       testimonials: 'Testimonials',
+      owners: 'Owners',
       cta: 'View availability',
     },
 
